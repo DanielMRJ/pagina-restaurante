@@ -1,0 +1,227 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Menú M&B SNACKS</title>
+  <style>
+    body {
+      background-color: #1a1a1a;
+      color: #fff;
+      font-family: 'Arial', sans-serif;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #ff66cc;
+    }
+
+    h2 {
+      color: #a259ff;
+      border-bottom: 2px solid #a259ff;
+      padding-bottom: 5px;
+      margin-top: 30px;
+    }
+
+    .productos-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 20px;
+      margin-top: 15px;
+    }
+
+    .producto {
+      background-color: #2a2a2a;
+      padding: 15px;
+      border-radius: 15px;
+      box-shadow: 0 0 10px #000;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .producto img {
+      width: 100%;
+      border-radius: 10px;
+      height: 120px;
+      object-fit: cover;
+    }
+
+    .producto p {
+      margin: 10px 0 5px;
+      font-weight: bold;
+      color: #ff66cc;
+    }
+
+    .producto span {
+      display: block;
+      margin-bottom: 10px;
+      color: #ccc;
+    }
+
+    .whatsapp-btn {
+      background-color: #25d366;
+      color: #fff;
+      padding: 8px;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background-color 0.3s;
+      text-decoration: none;
+    }
+
+    .whatsapp-btn:hover {
+      background-color: #1ebe5d;
+    }
+
+    .facebook-btn {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background-color: #4267B2;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 50px;
+      font-weight: bold;
+      text-decoration: none;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.5);
+      transition: background-color 0.3s;
+    }
+
+    .facebook-btn:hover {
+      background-color: #365899;
+    }
+
+    #carrito {
+      background-color: #2a2a2a;
+      padding: 15px;
+      border-radius: 15px;
+      margin-top: 30px;
+      box-shadow: 0 0 10px #000;
+    }
+
+    #carrito ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    #carrito li {
+      margin: 8px 0;
+      color: #ccc;
+    }
+
+    @media (max-width: 600px) {
+      .producto img {
+        height: 100px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>M&B SNACKS - Menú</h1>
+  <div id="menu"></div>
+
+  <h2>Carrito</h2>
+  <div id="carrito">
+    <ul id="lista-carrito"></ul>
+    <p><strong>Total: $<span id="total">0</span></strong></p>
+    <a id="whatsapp-final" class="whatsapp-btn" href="#" target="_blank" style="display:none;">Enviar pedido por WhatsApp</a>
+  </div>
+
+  <a class="facebook-btn" href="https://www.facebook.com/MBsnacksOficial" target="_blank">Facebook</a>
+
+  <script>
+    const numeroWhatsApp = "525633721397";
+
+    const productos = {
+      snacks: [
+        { nombre: "Alitas", img: "img/alitas.jpg", precio: 90 },
+        { nombre: "Boneles", img: "img/boneles.jpg", precio: 85 }
+      ],
+      hamburguesas: [
+        { nombre: "Hamburguesa Sencilla", img: "img/HSencilla.jpg", precio: 70 },
+        { nombre: "Hamburguesa Mexicana", img: "img/Hmexicana.jpg", precio: 80 },
+        { nombre: "Hamburguesa C/Quesos", img: "img/HCQuesos.jpg", precio: 85 },
+        { nombre: "Hamburguesa Hawaiana", img: "img/HWaiana.jpg", precio: 90 }
+      ],
+      bebidas: [
+        { nombre: "Azulito", img: "img/azulitos.jpg", precio: 75 },
+        { nombre: "Miche", img: "img/miche.jpg", precio: 60 },
+        { nombre: "T.Paloma", img: "img/paloma.jpg", precio: 65 },
+        { nombre: "Pulque", img: "img/pulque.jpg", precio: 50 }
+      ]
+    };
+
+    const carrito = [];
+    const listaCarrito = document.getElementById("lista-carrito");
+    const totalElemento = document.getElementById("total");
+    const whatsappBtnFinal = document.getElementById("whatsapp-final");
+    const contenedor = document.getElementById("menu");
+
+    function actualizarCarrito() {
+      listaCarrito.innerHTML = "";
+      let total = 0;
+
+      carrito.forEach(item => {
+        const li = document.createElement("li");
+        li.textContent = `${item.nombre} x${item.cantidad} = $${item.precio * item.cantidad}`;
+        listaCarrito.appendChild(li);
+        total += item.precio * item.cantidad;
+      });
+
+      totalElemento.textContent = total;
+
+      if (carrito.length > 0) {
+        let mensaje = "Hola, quiero pedir:\n";
+        carrito.forEach(item => {
+          mensaje += `- ${item.nombre} x${item.cantidad}\n`;
+        });
+        mensaje += `Total: $${total}`;
+        whatsappBtnFinal.href = `https://wa.me/${numeroWhatsApp}?text=${encodeURIComponent(mensaje)}`;
+        whatsappBtnFinal.style.display = "inline-block";
+      } else {
+        whatsappBtnFinal.style.display = "none";
+      }
+    }
+
+    for (const categoria in productos) {
+      const seccion = document.createElement("div");
+      seccion.innerHTML = `<h2>${categoria.charAt(0).toUpperCase() + categoria.slice(1)}</h2><div class="productos-grid"></div>`;
+      const grid = seccion.querySelector('.productos-grid');
+
+      productos[categoria].forEach(producto => {
+        const card = document.createElement("div");
+        card.classList.add("producto");
+        card.innerHTML = `
+          <img src="${producto.img}" alt="${producto.nombre}">
+          <p>${producto.nombre}</p>
+          <span>Precio: $${producto.precio}</span>
+          <button class="whatsapp-btn agregar-btn">Agregar</button>
+        `;
+
+        const btnAgregar = card.querySelector(".agregar-btn");
+        btnAgregar.addEventListener("click", () => {
+          const existente = carrito.find(item => item.nombre === producto.nombre);
+          if (existente) {
+            existente.cantidad++;
+          } else {
+            carrito.push({ ...producto, cantidad: 1 });
+          }
+          actualizarCarrito();
+        });
+
+        grid.appendChild(card);
+      });
+
+      contenedor.appendChild(seccion);
+    }
+  </script>
+
+</body>
+</html>
